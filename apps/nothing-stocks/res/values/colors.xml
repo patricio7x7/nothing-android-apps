@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="bg_black">#000000</color>
+    <color name="surface_dark">#121212</color>
+    <color name="surface_card">#1B1B1B</color>
+    <color name="border_subtle">#2C2C2C</color>
+    <color name="text_primary">#FFFFFF</color>
+    <color name="text_secondary">#9E9E9E</color>
+    <color name="accent_red">#D71921</color>
+    <color name="gain_green">#22C55E</color>
+    <color name="loss_red">#EF4444</color>
+</resources>
