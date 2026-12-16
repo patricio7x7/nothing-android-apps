@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
     package="com.nothingeq.app"
-    android:versionCode="1"
-    android:versionName="1.0">
+    android:versionCode="2"
+    android:versionName="1.1">
 
     <uses-sdk
         android:minSdkVersion="29"
@@ -35,6 +35,23 @@
             android:enabled="true"
             android:exported="false"
             android:foregroundServiceType="mediaPlayback" />
+
+        <receiver
+            android:name=".EqWidgetProvider"
+            android:exported="true"
+            android:label="@string/widget_name">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+                <action android:name="com.nothingeq.app.WIDGET_TOGGLE_POWER" />
+                <action android:name="com.nothingeq.app.WIDGET_SELECT_PRESET" />
+                <action android:name="com.nothingeq.app.WIDGET_ADJUST_BASS" />
+                <action android:name="com.nothingeq.app.WIDGET_ADJUST_LOUDNESS" />
+                <action android:name="com.nothingeq.app.STATUS_CHANGED" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/eq_widget_info" />
+        </receiver>
 
     </application>
 

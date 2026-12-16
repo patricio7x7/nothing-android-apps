@@ -48,7 +48,7 @@ public class MainActivity extends Activity {
     private final BroadcastReceiver statusReceiver = new BroadcastReceiver() {
         @Override
         public void onReceive(Context context, Intent intent) {
-            refreshPowerAndStatus();
+            syncUiFromPrefs();
         }
     };
 
@@ -62,6 +62,7 @@ public class MainActivity extends Activity {
         if (EqPrefs.isEnabled(this)) {
             startOrUpdateService();
         }
+        EqWidgetProvider.notifyWidgetChanged(this);
     }
 
     @Override
@@ -247,6 +248,7 @@ public class MainActivity extends Activity {
                         if (EqPrefs.isEnabled(MainActivity.this)) {
                             startOrUpdateService();
                         }
+                        EqWidgetProvider.notifyWidgetChanged(MainActivity.this);
                     }
                 }
 
@@ -299,6 +301,7 @@ public class MainActivity extends Activity {
                     if (EqPrefs.isEnabled(MainActivity.this)) {
                         startOrUpdateService();
                     }
+                    EqWidgetProvider.notifyWidgetChanged(MainActivity.this);
                 }
             }
             @Override public void onStartTrackingTouch(SeekBar seekBar) {}
@@ -336,6 +339,7 @@ public class MainActivity extends Activity {
                     if (EqPrefs.isEnabled(MainActivity.this)) {
                         startOrUpdateService();
                     }
+                    EqWidgetProvider.notifyWidgetChanged(MainActivity.this);
                 }
             }
             @Override public void onStartTrackingTouch(SeekBar seekBar) {}
@@ -367,6 +371,7 @@ public class MainActivity extends Activity {
         EqPrefs.setEnabled(this, next);
         startOrUpdateService();
         refreshPowerAndStatus();
+        EqWidgetProvider.notifyWidgetChanged(this);
     }
 
     private void selectPreset(String preset) {

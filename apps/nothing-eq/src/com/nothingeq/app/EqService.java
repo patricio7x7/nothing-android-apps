@@ -217,6 +217,7 @@ public class EqService extends Service {
         Intent statusIntent = new Intent(ACTION_STATUS_CHANGED);
         statusIntent.setPackage(getPackageName());
         sendBroadcast(statusIntent);
+        EqWidgetProvider.notifyWidgetChanged(this);
     }
 
     private void releaseSession(int sessionId) {
