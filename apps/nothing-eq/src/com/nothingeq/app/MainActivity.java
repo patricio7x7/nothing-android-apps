@@ -2,6 +2,7 @@ package com.nothingeq.app;
 
 import android.Manifest;
 import android.app.Activity;
+import android.app.AlertDialog;
 import android.content.BroadcastReceiver;
 import android.content.Context;
 import android.content.Intent;
@@ -13,21 +14,20 @@ import android.os.Build;
 import android.os.Bundle;
 import android.view.Gravity;
 import android.view.ViewGroup;
+import android.widget.CheckBox;
+import android.widget.EditText;
 import android.widget.HorizontalScrollView;
 import android.widget.LinearLayout;
 import android.widget.ScrollView;
 import android.widget.SeekBar;
 import android.widget.TextView;
+import android.widget.Toast;
 
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
 
 public class MainActivity extends Activity {
-
-    private static final String[] PRESETS = {
-            "Flat", "Nothing Crisp", "Bass Boost", "Vocal", "Treble", "Electronic"
-    };
 
     private int numBands = 5;
     private short minLevelMb = -1500;
@@ -62,7 +62,6 @@ public class MainActivity extends Activity {
         if (EqPrefs.isEnabled(this)) {
             startOrUpdateService();
         }
-        EqWidgetProvider.notifyWidgetChanged(this);
     }
 
     @Override
@@ -109,6 +108,7 @@ public class MainActivity extends Activity {
                 } catch (Exception ignored) {}
             }
         }
+        EqPrefs.saveEqMetadata(this, numBands, minLevelMb, maxLevelMb, centerFreqsMhz);
     }
 
     private void buildUi() {
@@ -166,8 +166,32 @@ public class MainActivity extends Activity {
         root.addView(header);
 
         // Presets Strip
-        TextView presetHeader = makeSectionLabel("PRESETS");
-        root.addView(presetHeader);
+        LinearLayout presetHeaderRow = new LinearLayout(this);
+        presetHeaderRow.setOrientation(LinearLayout.HORIZONTAL);
+        presetHeaderRow.setGravity(Gravity.CENTER_VERTICAL);
+        LinearLayout.LayoutParams phLp = new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+        phLp.bottomMargin = dp(8);
+        presetHeaderRow.setLayoutParams(phLp);
+
+        TextView presetHeader = new TextView(this);
+        presetHeader.setText("PRESETS");
+        presetHeader.setTextColor(getColor(R.color.text_secondary));
+        presetHeader.setTextSize(11);
+        presetHeader.setTypeface(Typeface.MONOSPACE, Typeface.BOLD);
+        presetHeader.setLetterSpacing(0.1f);
+        presetHeader.setLayoutParams(new LinearLayout.LayoutParams(
+                0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
+        presetHeaderRow.addView(presetHeader);
+
+        TextView presetHint = new TextView(this);
+        presetHint.setText("HOLD TO EDIT");
+        presetHint.setTextColor(getColor(R.color.text_secondary));
+        presetHint.setTextSize(10);
+        presetHint.setTypeface(Typeface.MONOSPACE);
+        presetHeaderRow.addView(presetHint);
+
+        root.addView(presetHeaderRow);
 
         HorizontalScrollView presetScroll = new HorizontalScrollView(this);
         presetScroll.setHorizontalScrollBarEnabled(false);
@@ -178,9 +202,10 @@ public class MainActivity extends Activity {
 
         LinearLayout presetRow = new LinearLayout(this);
         presetRow.setOrientation(LinearLayout.HORIZONTAL);
-        for (String preset : PRESETS) {
+        for (int i = 0; i < EqPrefs.PRESET_COUNT; i++) {
+            final int slot = i;
             TextView pill = new TextView(this);
-            pill.setText(preset.toUpperCase(Locale.US));
+            pill.setText(EqPrefs.getPresetTitle(this, slot).toUpperCase(Locale.US));
             pill.setTextSize(12);
             pill.setTypeface(Typeface.MONOSPACE, Typeface.BOLD);
             pill.setTextColor(getColor(R.color.text_primary));
@@ -190,8 +215,11 @@ public class MainActivity extends Activity {
                     ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
             pillLp.rightMargin = dp(8);
             pill.setLayoutParams(pillLp);
-            pill.setTag(preset);
-            pill.setOnClickListener(v -> selectPreset(preset));
+            pill.setOnClickListener(v -> selectPresetSlot(slot));
+            pill.setOnLongClickListener(v -> {
+                showEditPresetDialog(slot);
+                return true;
+            });
             presetViews.add(pill);
             presetRow.addView(pill);
         }
@@ -243,7 +271,7 @@ public class MainActivity extends Activity {
                     valTv.setText(formatDb(mb));
                     if (fromUser && !updatingUi) {
                         EqPrefs.setBandLevel(MainActivity.this, bandIdx, mb);
-                        EqPrefs.setPreset(MainActivity.this, "Custom");
+                        EqPrefs.setCustomActive(MainActivity.this);
                         refreshPresetHighlights();
                         if (EqPrefs.isEnabled(MainActivity.this)) {
                             startOrUpdateService();
@@ -351,13 +379,65 @@ public class MainActivity extends Activity {
 
         // Footer Note
         TextView footer = new TextView(this);
-        footer.setText("Runs as a lightweight background service for system audio & streaming apps.");
+        footer.setText("Long-press any preset pill to rename it or save your current sliders to that button.");
         footer.setTextColor(getColor(R.color.text_secondary));
         footer.setTextSize(11);
         footer.setPadding(dp(4), dp(8), dp(4), 0);
         root.addView(footer);
 
         setContentView(scroll);
+    }
+
+    private void showEditPresetDialog(int slot) {
+        LinearLayout container = new LinearLayout(this);
+        container.setOrientation(LinearLayout.VERTICAL);
+        container.setPadding(dp(20), dp(12), dp(20), dp(4));
+
+        TextView label = new TextView(this);
+        label.setText("PRESET TITLE");
+        label.setTextSize(11);
+        label.setTypeface(Typeface.MONOSPACE, Typeface.BOLD);
+        label.setTextColor(getColor(R.color.text_secondary));
+        container.addView(label);
+
+        EditText titleInput = new EditText(this);
+        titleInput.setText(EqPrefs.getPresetTitle(this, slot));
+        titleInput.setSelection(titleInput.getText().length());
+        titleInput.setSingleLine(true);
+        titleInput.setTypeface(Typeface.MONOSPACE);
+        container.addView(titleInput);
+
+        CheckBox saveSlidersBox = new CheckBox(this);
+        saveSlidersBox.setText("Save current sliders & FX to this preset");
+        saveSlidersBox.setChecked(true);
+        saveSlidersBox.setPadding(0, dp(10), 0, 0);
+        container.addView(saveSlidersBox);
+
+        new AlertDialog.Builder(this, android.R.style.Theme_DeviceDefault_Dialog_Alert)
+                .setTitle("Customize Preset #" + (slot + 1))
+                .setView(container)
+                .setPositiveButton("Save", (d, w) -> {
+                    String newTitle = titleInput.getText().toString().trim();
+                    boolean overwrite = saveSlidersBox.isChecked();
+                    EqPrefs.saveCurrentToPresetSlot(this, slot, newTitle, numBands, overwrite);
+                    syncUiFromPrefs();
+                    EqWidgetProvider.notifyWidgetChanged(this);
+                    Toast.makeText(this, "Saved preset: " + EqPrefs.getPresetTitle(this, slot), Toast.LENGTH_SHORT).show();
+                })
+                .setNeutralButton("Reset Default", (d, w) -> {
+                    EqPrefs.resetPresetSlot(this, slot, numBands);
+                    if (EqPrefs.getActivePresetSlot(this) == slot) {
+                        EqPrefs.applyPresetSlot(this, slot, numBands, minLevelMb, maxLevelMb);
+                        if (EqPrefs.isEnabled(this)) {
+                            startOrUpdateService();
+                        }
+                    }
+                    syncUiFromPrefs();
+                    EqWidgetProvider.notifyWidgetChanged(this);
+                    Toast.makeText(this, "Reset to " + EqPrefs.getDefaultPresetTitle(slot), Toast.LENGTH_SHORT).show();
+                })
+                .setNegativeButton("Cancel", null)
+                .show();
     }
 
     private void toggleMasterPower() {
@@ -374,12 +454,13 @@ public class MainActivity extends Activity {
         EqWidgetProvider.notifyWidgetChanged(this);
     }
 
-    private void selectPreset(String preset) {
-        EqPrefs.applyPresetValues(this, preset, numBands, minLevelMb, maxLevelMb);
+    private void selectPresetSlot(int slot) {
+        EqPrefs.applyPresetSlot(this, slot, numBands, minLevelMb, maxLevelMb);
         syncUiFromPrefs();
         if (EqPrefs.isEnabled(this)) {
             startOrUpdateService();
         }
+        EqWidgetProvider.notifyWidgetChanged(this);
     }
 
     private void syncUiFromPrefs() {
@@ -404,10 +485,11 @@ public class MainActivity extends Activity {
     }
 
     private void refreshPresetHighlights() {
-        String current = EqPrefs.getPreset(this);
-        for (TextView tv : presetViews) {
-            boolean active = current.equals(tv.getTag());
-            tv.setBackgroundResource(active ? R.drawable.bg_pill_active : R.drawable.bg_pill_inactive);
+        int activeSlot = EqPrefs.getActivePresetSlot(this);
+        for (int i = 0; i < presetViews.size(); i++) {
+            TextView tv = presetViews.get(i);
+            tv.setText(EqPrefs.getPresetTitle(this, i).toUpperCase(Locale.US));
+            tv.setBackgroundResource(i == activeSlot ? R.drawable.bg_pill_active : R.drawable.bg_pill_inactive);
         }
     }
 

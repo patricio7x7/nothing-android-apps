@@ -68,51 +68,57 @@
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:orientation="horizontal"
-        android:paddingBottom="6dp">
+        android:paddingBottom="5dp">
 
         <TextView
-            android:id="@+id/preset_flat"
+            android:id="@+id/preset_slot_0"
             android:layout_width="0dp"
-            android:layout_height="30dp"
-            android:layout_marginEnd="6dp"
+            android:layout_height="28dp"
+            android:layout_marginEnd="5dp"
             android:layout_weight="1"
             android:background="@drawable/bg_pill_inactive"
             android:ellipsize="end"
             android:fontFamily="monospace"
             android:gravity="center"
             android:maxLines="1"
+            android:paddingLeft="6dp"
+            android:paddingRight="6dp"
             android:text="FLAT"
             android:textColor="@color/text_primary"
             android:textSize="10sp"
             android:textStyle="bold" />
 
         <TextView
-            android:id="@+id/preset_crisp"
+            android:id="@+id/preset_slot_1"
             android:layout_width="0dp"
-            android:layout_height="30dp"
-            android:layout_marginEnd="6dp"
+            android:layout_height="28dp"
+            android:layout_marginEnd="5dp"
             android:layout_weight="1"
             android:background="@drawable/bg_pill_inactive"
             android:ellipsize="end"
             android:fontFamily="monospace"
             android:gravity="center"
             android:maxLines="1"
-            android:text="CRISP"
+            android:paddingLeft="6dp"
+            android:paddingRight="6dp"
+            android:text="NOTHING CRISP"
             android:textColor="@color/text_primary"
             android:textSize="10sp"
             android:textStyle="bold" />
 
         <TextView
-            android:id="@+id/preset_bass"
+            android:id="@+id/preset_slot_2"
             android:layout_width="0dp"
-            android:layout_height="30dp"
+            android:layout_height="28dp"
             android:layout_weight="1"
             android:background="@drawable/bg_pill_inactive"
             android:ellipsize="end"
             android:fontFamily="monospace"
             android:gravity="center"
             android:maxLines="1"
-            android:text="BASS"
+            android:paddingLeft="6dp"
+            android:paddingRight="6dp"
+            android:text="BASS BOOST"
             android:textColor="@color/text_primary"
             android:textSize="10sp"
             android:textStyle="bold" />
@@ -126,51 +132,346 @@
         android:paddingBottom="8dp">
 
         <TextView
-            android:id="@+id/preset_vocal"
+            android:id="@+id/preset_slot_3"
             android:layout_width="0dp"
-            android:layout_height="30dp"
-            android:layout_marginEnd="6dp"
+            android:layout_height="28dp"
+            android:layout_marginEnd="5dp"
             android:layout_weight="1"
             android:background="@drawable/bg_pill_inactive"
             android:ellipsize="end"
             android:fontFamily="monospace"
             android:gravity="center"
             android:maxLines="1"
+            android:paddingLeft="6dp"
+            android:paddingRight="6dp"
             android:text="VOCAL"
             android:textColor="@color/text_primary"
             android:textSize="10sp"
             android:textStyle="bold" />
 
         <TextView
-            android:id="@+id/preset_treble"
+            android:id="@+id/preset_slot_4"
             android:layout_width="0dp"
-            android:layout_height="30dp"
-            android:layout_marginEnd="6dp"
+            android:layout_height="28dp"
+            android:layout_marginEnd="5dp"
             android:layout_weight="1"
             android:background="@drawable/bg_pill_inactive"
             android:ellipsize="end"
             android:fontFamily="monospace"
             android:gravity="center"
             android:maxLines="1"
+            android:paddingLeft="6dp"
+            android:paddingRight="6dp"
             android:text="TREBLE"
             android:textColor="@color/text_primary"
             android:textSize="10sp"
             android:textStyle="bold" />
 
         <TextView
-            android:id="@+id/preset_electronic"
+            android:id="@+id/preset_slot_5"
             android:layout_width="0dp"
-            android:layout_height="30dp"
+            android:layout_height="28dp"
             android:layout_weight="1"
             android:background="@drawable/bg_pill_inactive"
             android:ellipsize="end"
             android:fontFamily="monospace"
             android:gravity="center"
             android:maxLines="1"
-            android:text="ELECTRO"
+            android:paddingLeft="6dp"
+            android:paddingRight="6dp"
+            android:text="ELECTRONIC"
             android:textColor="@color/text_primary"
             android:textSize="10sp"
             android:textStyle="bold" />
+    </LinearLayout>
+
+    <!-- 5 EQ Band Controls -->
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1"
+        android:gravity="center_vertical"
+        android:orientation="vertical">
+
+        <!-- Band 0 -->
+        <LinearLayout
+            android:id="@+id/band_row_0"
+            android:layout_width="match_parent"
+            android:layout_height="28dp"
+            android:layout_marginBottom="4dp"
+            android:background="@drawable/widget_btn_dark"
+            android:gravity="center_vertical"
+            android:orientation="horizontal"
+            android:paddingLeft="10dp"
+            android:paddingRight="4dp">
+
+            <TextView
+                android:id="@+id/band_freq_0"
+                android:layout_width="64dp"
+                android:layout_height="wrap_content"
+                android:fontFamily="monospace"
+                android:text="60 Hz"
+                android:textColor="@color/text_primary"
+                android:textSize="11sp"
+                android:textStyle="bold" />
+
+            <TextView
+                android:id="@+id/band_val_0"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:fontFamily="monospace"
+                android:gravity="center"
+                android:text="0.0 dB"
+                android:textColor="@color/text_secondary"
+                android:textSize="11sp" />
+
+            <TextView
+                android:id="@+id/band_down_0"
+                android:layout_width="32dp"
+                android:layout_height="match_parent"
+                android:fontFamily="monospace"
+                android:gravity="center"
+                android:text="−"
+                android:textColor="@color/text_primary"
+                android:textSize="15sp"
+                android:textStyle="bold" />
+
+            <TextView
+                android:id="@+id/band_up_0"
+                android:layout_width="32dp"
+                android:layout_height="match_parent"
+                android:fontFamily="monospace"
+                android:gravity="center"
+                android:text="+"
+                android:textColor="@color/nothing_red"
+                android:textSize="15sp"
+                android:textStyle="bold" />
+        </LinearLayout>
+
+        <!-- Band 1 -->
+        <LinearLayout
+            android:id="@+id/band_row_1"
+            android:layout_width="match_parent"
+            android:layout_height="28dp"
+            android:layout_marginBottom="4dp"
+            android:background="@drawable/widget_btn_dark"
+            android:gravity="center_vertical"
+            android:orientation="horizontal"
+            android:paddingLeft="10dp"
+            android:paddingRight="4dp">
+
+            <TextView
+                android:id="@+id/band_freq_1"
+                android:layout_width="64dp"
+                android:layout_height="wrap_content"
+                android:fontFamily="monospace"
+                android:text="230 Hz"
+                android:textColor="@color/text_primary"
+                android:textSize="11sp"
+                android:textStyle="bold" />
+
+            <TextView
+                android:id="@+id/band_val_1"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:fontFamily="monospace"
+                android:gravity="center"
+                android:text="0.0 dB"
+                android:textColor="@color/text_secondary"
+                android:textSize="11sp" />
+
+            <TextView
+                android:id="@+id/band_down_1"
+                android:layout_width="32dp"
+                android:layout_height="match_parent"
+                android:fontFamily="monospace"
+                android:gravity="center"
+                android:text="−"
+                android:textColor="@color/text_primary"
+                android:textSize="15sp"
+                android:textStyle="bold" />
+
+            <TextView
+                android:id="@+id/band_up_1"
+                android:layout_width="32dp"
+                android:layout_height="match_parent"
+                android:fontFamily="monospace"
+                android:gravity="center"
+                android:text="+"
+                android:textColor="@color/nothing_red"
+                android:textSize="15sp"
+                android:textStyle="bold" />
+        </LinearLayout>
+
+        <!-- Band 2 -->
+        <LinearLayout
+            android:id="@+id/band_row_2"
+            android:layout_width="match_parent"
+            android:layout_height="28dp"
+            android:layout_marginBottom="4dp"
+            android:background="@drawable/widget_btn_dark"
+            android:gravity="center_vertical"
+            android:orientation="horizontal"
+            android:paddingLeft="10dp"
+            android:paddingRight="4dp">
+
+            <TextView
+                android:id="@+id/band_freq_2"
+                android:layout_width="64dp"
+                android:layout_height="wrap_content"
+                android:fontFamily="monospace"
+                android:text="910 Hz"
+                android:textColor="@color/text_primary"
+                android:textSize="11sp"
+                android:textStyle="bold" />
+
+            <TextView
+                android:id="@+id/band_val_2"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:fontFamily="monospace"
+                android:gravity="center"
+                android:text="0.0 dB"
+                android:textColor="@color/text_secondary"
+                android:textSize="11sp" />
+
+            <TextView
+                android:id="@+id/band_down_2"
+                android:layout_width="32dp"
+                android:layout_height="match_parent"
+                android:fontFamily="monospace"
+                android:gravity="center"
+                android:text="−"
+                android:textColor="@color/text_primary"
+                android:textSize="15sp"
+                android:textStyle="bold" />
+
+            <TextView
+                android:id="@+id/band_up_2"
+                android:layout_width="32dp"
+                android:layout_height="match_parent"
+                android:fontFamily="monospace"
+                android:gravity="center"
+                android:text="+"
+                android:textColor="@color/nothing_red"
+                android:textSize="15sp"
+                android:textStyle="bold" />
+        </LinearLayout>
+
+        <!-- Band 3 -->
+        <LinearLayout
+            android:id="@+id/band_row_3"
+            android:layout_width="match_parent"
+            android:layout_height="28dp"
+            android:layout_marginBottom="4dp"
+            android:background="@drawable/widget_btn_dark"
+            android:gravity="center_vertical"
+            android:orientation="horizontal"
+            android:paddingLeft="10dp"
+            android:paddingRight="4dp">
+
+            <TextView
+                android:id="@+id/band_freq_3"
+                android:layout_width="64dp"
+                android:layout_height="wrap_content"
+                android:fontFamily="monospace"
+                android:text="3.6 kHz"
+                android:textColor="@color/text_primary"
+                android:textSize="11sp"
+                android:textStyle="bold" />
+
+            <TextView
+                android:id="@+id/band_val_3"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:fontFamily="monospace"
+                android:gravity="center"
+                android:text="0.0 dB"
+                android:textColor="@color/text_secondary"
+                android:textSize="11sp" />
+
+            <TextView
+                android:id="@+id/band_down_3"
+                android:layout_width="32dp"
+                android:layout_height="match_parent"
+                android:fontFamily="monospace"
+                android:gravity="center"
+                android:text="−"
+                android:textColor="@color/text_primary"
+                android:textSize="15sp"
+                android:textStyle="bold" />
+
+            <TextView
+                android:id="@+id/band_up_3"
+                android:layout_width="32dp"
+                android:layout_height="match_parent"
+                android:fontFamily="monospace"
+                android:gravity="center"
+                android:text="+"
+                android:textColor="@color/nothing_red"
+                android:textSize="15sp"
+                android:textStyle="bold" />
+        </LinearLayout>
+
+        <!-- Band 4 -->
+        <LinearLayout
+            android:id="@+id/band_row_4"
+            android:layout_width="match_parent"
+            android:layout_height="28dp"
+            android:layout_marginBottom="6dp"
+            android:background="@drawable/widget_btn_dark"
+            android:gravity="center_vertical"
+            android:orientation="horizontal"
+            android:paddingLeft="10dp"
+            android:paddingRight="4dp">
+
+            <TextView
+                android:id="@+id/band_freq_4"
+                android:layout_width="64dp"
+                android:layout_height="wrap_content"
+                android:fontFamily="monospace"
+                android:text="14.0 kHz"
+                android:textColor="@color/text_primary"
+                android:textSize="11sp"
+                android:textStyle="bold" />
+
+            <TextView
+                android:id="@+id/band_val_4"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:fontFamily="monospace"
+                android:gravity="center"
+                android:text="0.0 dB"
+                android:textColor="@color/text_secondary"
+                android:textSize="11sp" />
+
+            <TextView
+                android:id="@+id/band_down_4"
+                android:layout_width="32dp"
+                android:layout_height="match_parent"
+                android:fontFamily="monospace"
+                android:gravity="center"
+                android:text="−"
+                android:textColor="@color/text_primary"
+                android:textSize="15sp"
+                android:textStyle="bold" />
+
+            <TextView
+                android:id="@+id/band_up_4"
+                android:layout_width="32dp"
+                android:layout_height="match_parent"
+                android:fontFamily="monospace"
+                android:gravity="center"
+                android:text="+"
+                android:textColor="@color/nothing_red"
+                android:textSize="15sp"
+                android:textStyle="bold" />
+        </LinearLayout>
     </LinearLayout>
 
     <!-- Bass & Loudness Quick Steppers -->
@@ -182,7 +483,7 @@
         <!-- Bass Boost -->
         <LinearLayout
             android:layout_width="0dp"
-            android:layout_height="34dp"
+            android:layout_height="30dp"
             android:layout_marginEnd="6dp"
             android:layout_weight="1"
             android:background="@drawable/widget_btn_dark"
@@ -231,7 +532,7 @@
         <!-- Loudness Gain -->
         <LinearLayout
             android:layout_width="0dp"
-            android:layout_height="34dp"
+            android:layout_height="30dp"
             android:layout_weight="1"
             android:background="@drawable/widget_btn_dark"
             android:gravity="center_vertical"
@@ -259,7 +560,7 @@
                 android:fontFamily="monospace"
                 android:gravity="center"
                 android:maxLines="1"
-                android:text="LOUD 0dB"
+                android:text="LOUD 0.0dB"
                 android:textColor="@color/text_secondary"
                 android:textSize="10sp"
                 android:textStyle="bold" />

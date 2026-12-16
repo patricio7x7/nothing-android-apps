@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
     package="com.nothingeq.app"
-    android:versionCode="2"
-    android:versionName="1.1">
+    android:versionCode="3"
+    android:versionName="1.2">
 
     <uses-sdk
         android:minSdkVersion="29"
@@ -44,6 +44,7 @@
                 <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
                 <action android:name="com.nothingeq.app.WIDGET_TOGGLE_POWER" />
                 <action android:name="com.nothingeq.app.WIDGET_SELECT_PRESET" />
+                <action android:name="com.nothingeq.app.WIDGET_ADJUST_BAND" />
                 <action android:name="com.nothingeq.app.WIDGET_ADJUST_BASS" />
                 <action android:name="com.nothingeq.app.WIDGET_ADJUST_LOUDNESS" />
                 <action android:name="com.nothingeq.app.STATUS_CHANGED" />
