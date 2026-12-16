@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Nothing EQ</string>
+    <string name="notif_channel_name">Equalizer Service</string>
+    <string name="notif_title">Nothing EQ Active</string>
+    <string name="notif_text">System-wide audio equalizer is running</string>
+    <string name="action_disable">Turn Off</string>
+</resources>

@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="bg_black">#0A0A0A</color>
+    <color name="bg_card">#141414</color>
+    <color name="border_subtle">#262626</color>
+    <color name="text_primary">#F5F5F5</color>
+    <color name="text_secondary">#8E8E93</color>
+    <color name="nothing_red">#D71920</color>
+    <color name="track_gray">#2C2C2E</color>
+</resources>
