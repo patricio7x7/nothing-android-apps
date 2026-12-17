@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">QuickSwipe</string>
+    <string name="accessibility_label">QuickSwipe Gesture Actions</string>
+    <string name="accessibility_description">Only triggers global Quick Settings and Notifications actions when you swipe the QuickSwipe overlay handle. Cannot read screen content, capture events, or access the network.</string>
+</resources>
