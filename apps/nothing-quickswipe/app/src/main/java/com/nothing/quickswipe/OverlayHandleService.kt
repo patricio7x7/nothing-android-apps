@@ -25,8 +25,8 @@ import kotlin.math.abs
 class OverlayHandleService : Service() {
 
     private var windowManager: WindowManager? = null
-    private var handleView: FrameLayout? = null
-    private var pillView: View? = null
+    private var primaryHandle: Pair<FrameLayout, View>? = null
+    private var secondaryHandle: Pair<FrameLayout, View>? = null
 
     override fun onCreate() {
         super.onCreate()
@@ -56,7 +56,7 @@ class OverlayHandleService : Service() {
 
     override fun onDestroy() {
         isRunning = false
-        removeOverlay()
+        removeAllOverlays()
         super.onDestroy()
     }
 
@@ -111,23 +111,16 @@ class OverlayHandleService : Service() {
 
     private fun dp(value: Int): Int = (value * resources.displayMetrics.density).toInt()
 
-    private fun buildLayoutParams(): WindowManager.LayoutParams {
-        val position = Prefs.getPosition(this)
-        val widthPx = dp(Prefs.getWidthDp(this)).coerceAtLeast(16)
-        val heightPx = dp(Prefs.getHeightDp(this)).coerceAtLeast(16)
-        val offsetPx = dp(Prefs.getOffsetDp(this))
+    private fun getTopCutoutClearance(): Int {
+        val resId = resources.getIdentifier("status_bar_height", "dimen", "android")
+        return if (resId > 0) resources.getDimensionPixelSize(resId) else dp(32)
+    }
 
-        val gravity = when (position) {
-            HandlePosition.TOP -> Gravity.TOP or Gravity.CENTER_HORIZONTAL
-            HandlePosition.LEFT -> Gravity.TOP or Gravity.START
-            HandlePosition.RIGHT -> Gravity.TOP or Gravity.END
-        }
+    private fun getTwoThirdsScreenHeightPx(): Int {
+        return (resources.displayMetrics.heightPixels * 0.66f).toInt().coerceAtLeast(dp(200))
+    }
 
-        val yPos = when (position) {
-            HandlePosition.TOP -> getTopCutoutClearance() + offsetPx
-            HandlePosition.LEFT, HandlePosition.RIGHT -> getTopCutoutClearance() + dp(120) + offsetPx
-        }
-
+    private fun buildLayoutParams(gravity: Int, widthPx: Int, heightPx: Int, yPos: Int): WindowManager.LayoutParams {
         return WindowManager.LayoutParams(
             widthPx,
             heightPx,
@@ -147,23 +140,15 @@ class OverlayHandleService : Service() {
         }
     }
 
-    private fun getTopCutoutClearance(): Int {
-        // Use Android's status bar height as safe clearance below camera cutout on Nothing Phone (3)
-        val resId = resources.getIdentifier("status_bar_height", "dimen", "android")
-        return if (resId > 0) resources.getDimensionPixelSize(resId) else dp(32)
-    }
-
-    private fun applyHandleVisual(container: FrameLayout, pill: View) {
+    private fun applyHandleVisual(container: FrameLayout, pill: View, isHorizontal: Boolean) {
         val opacity = Prefs.getOpacity(this)
-        val position = Prefs.getPosition(this)
 
-        // Subtle red pill outline + fill so user can place it visually, 0% = completely invisible
         val fillAlpha = ((opacity / 100f) * 140f).toInt().coerceIn(0, 255)
         val strokeAlpha = ((opacity / 100f) * 230f).toInt().coerceIn(0, 255)
 
         val bg = GradientDrawable().apply {
             shape = GradientDrawable.RECTANGLE
-            cornerRadius = dp(12).toFloat()
+            cornerRadius = dp(10).toFloat()
             setColor(Color.argb(fillAlpha, 215, 25, 33))
             if (opacity > 0) {
                 setStroke(dp(1).coerceAtLeast(1), Color.argb(strokeAlpha, 255, 255, 255))
@@ -171,7 +156,6 @@ class OverlayHandleService : Service() {
         }
         container.background = bg
 
-        // Inner slim visual indicator bar
         val barAlpha = ((opacity / 100f) * 255f).toInt().coerceIn(0, 255)
         pill.background = GradientDrawable().apply {
             shape = GradientDrawable.RECTANGLE
@@ -179,40 +163,19 @@ class OverlayHandleService : Service() {
             setColor(Color.argb(barAlpha, 255, 255, 255))
         }
 
-        val barLp = if (position == HandlePosition.TOP) {
-            FrameLayout.LayoutParams(dp(44), dp(4), Gravity.CENTER)
+        val barLp = if (isHorizontal) {
+            FrameLayout.LayoutParams(dp(56), dp(4), Gravity.CENTER)
         } else {
-            FrameLayout.LayoutParams(dp(4), dp(44), Gravity.CENTER)
+            FrameLayout.LayoutParams(dp(4), dp(56), Gravity.CENTER)
         }
         pill.layoutParams = barLp
     }
 
-    private fun attachOrUpdateOverlay() {
-        if (!Settings.canDrawOverlays(this)) {
-            stopSelf()
-            return
-        }
-
-        val wm = windowManager ?: return
-        val params = buildLayoutParams()
-
-        val existing = handleView
-        val existingPill = pillView
-        if (existing != null && existingPill != null) {
-            applyHandleVisual(existing, existingPill)
-            try {
-                wm.updateViewLayout(existing, params)
-            } catch (_: IllegalArgumentException) {
-                removeOverlay()
-                attachOrUpdateOverlay()
-            }
-            return
-        }
-
+    private fun createHandleView(isHorizontal: Boolean): Pair<FrameLayout, View> {
         val container = FrameLayout(this)
         val pill = View(this)
         container.addView(pill)
-        applyHandleVisual(container, pill)
+        applyHandleVisual(container, pill, isHorizontal)
 
         val swipeThresholdPx = dp(32).toFloat()
         var downX = 0f
@@ -232,12 +195,10 @@ class OverlayHandleService : Service() {
                         val dx = event.rawX - downX
                         val dy = event.rawY - downY
                         if (abs(dy) >= abs(dx) && dy > swipeThresholdPx) {
-                            // Single swipe down -> immediately expand full Quick Settings
                             triggered = true
                             view.performHapticFeedback(HapticFeedbackConstants.KEYBOARD_TAP)
                             QuickSwipeAccessibilityService.openQuickSettings()
                         } else if (abs(dx) > abs(dy) && abs(dx) > swipeThresholdPx) {
-                            // Horizontal swipe left or right -> open Notifications
                             triggered = true
                             view.performHapticFeedback(HapticFeedbackConstants.KEYBOARD_TAP)
                             QuickSwipeAccessibilityService.openNotifications()
@@ -252,25 +213,104 @@ class OverlayHandleService : Service() {
                 else -> false
             }
         }
+        return container to pill
+    }
 
-        try {
-            wm.addView(container, params)
-            handleView = container
-            pillView = pill
+    private fun upsertHandle(
+        current: Pair<FrameLayout, View>?,
+        params: WindowManager.LayoutParams,
+        isHorizontal: Boolean
+    ): Pair<FrameLayout, View>? {
+        val wm = windowManager ?: return null
+        if (current != null) {
+            applyHandleVisual(current.first, current.second, isHorizontal)
+            return try {
+                wm.updateViewLayout(current.first, params)
+                current
+            } catch (_: IllegalArgumentException) {
+                removeHandle(current)
+                addHandle(params, isHorizontal)
+            }
+        }
+        return addHandle(params, isHorizontal)
+    }
+
+    private fun addHandle(params: WindowManager.LayoutParams, isHorizontal: Boolean): Pair<FrameLayout, View>? {
+        val wm = windowManager ?: return null
+        val created = createHandleView(isHorizontal)
+        return try {
+            wm.addView(created.first, params)
+            created
         } catch (_: Exception) {
-            stopSelf()
+            null
         }
     }
 
-    private fun removeOverlay() {
-        val view = handleView ?: return
+    private fun removeHandle(pair: Pair<FrameLayout, View>?) {
+        val view = pair?.first ?: return
         try {
             windowManager?.removeView(view)
         } catch (_: Exception) {
             // Already removed
-        } finally {
-            handleView = null
-            pillView = null
+        }
+    }
+
+    private fun removeAllOverlays() {
+        removeHandle(primaryHandle)
+        primaryHandle = null
+        removeHandle(secondaryHandle)
+        secondaryHandle = null
+    }
+
+    private fun attachOrUpdateOverlay() {
+        if (!Settings.canDrawOverlays(this)) {
+            stopSelf()
+            return
+        }
+
+        val position = Prefs.getPosition(this)
+        val widthPx = dp(Prefs.getWidthDp(this)).coerceAtLeast(16)
+        val heightPx = dp(Prefs.getHeightDp(this)).coerceAtLeast(16)
+        val offsetPx = dp(Prefs.getOffsetDp(this))
+        val topClear = getTopCutoutClearance()
+
+        when (position) {
+            HandlePosition.TOP -> {
+                val params = buildLayoutParams(Gravity.TOP or Gravity.CENTER_HORIZONTAL, widthPx, heightPx, topClear + offsetPx)
+                primaryHandle = upsertHandle(primaryHandle, params, isHorizontal = true)
+                removeHandle(secondaryHandle)
+                secondaryHandle = null
+            }
+            HandlePosition.FULL_TOP -> {
+                val params = buildLayoutParams(
+                    Gravity.TOP or Gravity.CENTER_HORIZONTAL,
+                    WindowManager.LayoutParams.MATCH_PARENT,
+                    heightPx,
+                    topClear + offsetPx
+                )
+                primaryHandle = upsertHandle(primaryHandle, params, isHorizontal = true)
+                removeHandle(secondaryHandle)
+                secondaryHandle = null
+            }
+            HandlePosition.LEFT -> {
+                val params = buildLayoutParams(Gravity.TOP or Gravity.START, widthPx, heightPx, topClear + offsetPx)
+                primaryHandle = upsertHandle(primaryHandle, params, isHorizontal = false)
+                removeHandle(secondaryHandle)
+                secondaryHandle = null
+            }
+            HandlePosition.RIGHT -> {
+                val params = buildLayoutParams(Gravity.TOP or Gravity.END, widthPx, heightPx, topClear + offsetPx)
+                primaryHandle = upsertHandle(primaryHandle, params, isHorizontal = false)
+                removeHandle(secondaryHandle)
+                secondaryHandle = null
+            }
+            HandlePosition.BOTH_EDGES -> {
+                val edgeHeight = heightPx.coerceAtMost(getTwoThirdsScreenHeightPx())
+                val leftParams = buildLayoutParams(Gravity.TOP or Gravity.START, widthPx, edgeHeight, topClear + offsetPx)
+                val rightParams = buildLayoutParams(Gravity.TOP or Gravity.END, widthPx, edgeHeight, topClear + offsetPx)
+                primaryHandle = upsertHandle(primaryHandle, leftParams, isHorizontal = false)
+                secondaryHandle = upsertHandle(secondaryHandle, rightParams, isHorizontal = false)
+            }
         }
     }
 

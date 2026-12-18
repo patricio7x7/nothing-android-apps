@@ -33,8 +33,8 @@ echo "[2/6] Linking resources and generating R.java..."
   --java "$GEN_DIR" \
   --min-sdk-version 28 \
   --target-sdk-version 35 \
-  --version-code 1 \
-  --version-name 1.0 \
+  --version-code 2 \
+  --version-name 1.1 \
   "$RES_DIR/resources.zip"
 
 echo "[3/6] Compiling R.java and Kotlin sources..."

@@ -26,6 +26,8 @@ class MainActivity : Activity() {
     private lateinit var batteryBadge: TextView
     private lateinit var toggleBtn: Button
 
+    private lateinit var posFullTopBtn: Button
+    private lateinit var posBothEdgesBtn: Button
     private lateinit var posTopBtn: Button
     private lateinit var posLeftBtn: Button
     private lateinit var posRightBtn: Button
@@ -104,7 +106,7 @@ class MainActivity : Activity() {
             letterSpacing = 0.08f
         })
         root.addView(TextView(this).apply {
-            text = "Single-swipe Quick Settings • Zero network access"
+            text = "v1.1 • Single-swipe Quick Settings • Zero network access"
             setTextColor(mutedColor)
             textSize = 12f
             setPadding(0, dp(4), 0, dp(18))
@@ -140,7 +142,7 @@ class MainActivity : Activity() {
             addView(toggleBtn, fullWidthLp())
 
             addView(TextView(this@MainActivity).apply {
-                text = "Swipe down once on the handle for full Quick Settings.\nSwipe left or right on the handle for Notifications."
+                text = "Swipe down once on any handle for full Quick Settings.\nSwipe left or right for Notifications."
                 setTextColor(mutedColor)
                 textSize = 12f
                 setLineSpacing(dp(2).toFloat(), 1f)
@@ -175,9 +177,22 @@ class MainActivity : Activity() {
         val handleCard = makeCard().apply {
             addView(sectionHeader("HANDLE POSITION & SIZE"))
 
+            // Row 1: Wide-reach modes
+            val wideRow = LinearLayout(this@MainActivity).apply {
+                orientation = LinearLayout.HORIZONTAL
+                setPadding(0, dp(4), 0, dp(6))
+            }
+            posFullTopBtn = makePosButton("FULL TOP") { selectPosition(HandlePosition.FULL_TOP) }
+            posBothEdgesBtn = makePosButton("BOTH 2/3") { selectPosition(HandlePosition.BOTH_EDGES) }
+            val halfLp = LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f)
+            wideRow.addView(posFullTopBtn, LinearLayout.LayoutParams(halfLp).apply { rightMargin = dp(6) })
+            wideRow.addView(posBothEdgesBtn, halfLp)
+            addView(wideRow)
+
+            // Row 2: Classic single-edge modes
             val posRow = LinearLayout(this@MainActivity).apply {
                 orientation = LinearLayout.HORIZONTAL
-                setPadding(0, dp(4), 0, dp(16))
+                setPadding(0, 0, 0, dp(10))
             }
             posTopBtn = makePosButton("TOP") { selectPosition(HandlePosition.TOP) }
             posLeftBtn = makePosButton("LEFT") { selectPosition(HandlePosition.LEFT) }
@@ -189,20 +204,27 @@ class MainActivity : Activity() {
             posRow.addView(posRightBtn, segLp)
             addView(posRow)
 
-            // Width slider (12..300 dp)
+            addView(TextView(this@MainActivity).apply {
+                text = "Note: Android overlays block taps underneath them, so BOTH 2/3 hugs both side edges and FULL TOP spans the entire top edge without blocking scrolling or buttons."
+                setTextColor(Color.parseColor("#8A8A8A"))
+                textSize = 11f
+                setPadding(0, 0, 0, dp(14))
+            })
+
+            // Width slider (10..300 dp)
             widthLabel = makeSliderLabel()
-            widthSeek = makeSeekBar(288) { progress ->
-                val value = progress + 12
+            widthSeek = makeSeekBar(290) { progress ->
+                val value = progress + 10
                 Prefs.setWidthDp(this@MainActivity, value)
-                widthLabel.text = "Width: ${value}dp"
+                updateWidthLabel(value)
                 OverlayHandleService.update(this@MainActivity)
             }
             addView(widthLabel)
             addView(widthSeek, fullWidthLp(bottomMargin = 12))
 
-            // Height slider (12..300 dp)
+            // Height slider (12..800 dp)
             heightLabel = makeSliderLabel()
-            heightSeek = makeSeekBar(288) { progress ->
+            heightSeek = makeSeekBar(788) { progress ->
                 val value = progress + 12
                 Prefs.setHeightDp(this@MainActivity, value)
                 heightLabel.text = "Height: ${value}dp"
@@ -331,21 +353,42 @@ class MainActivity : Activity() {
         })
     }
 
+    private fun updateWidthLabel(value: Int) {
+        val pos = Prefs.getPosition(this)
+        widthLabel.text = if (pos == HandlePosition.FULL_TOP) {
+            "Width: FULL (auto)"
+        } else {
+            "Width: ${value}dp"
+        }
+    }
+
     private fun selectPosition(pos: HandlePosition) {
-        val current = Prefs.getPosition(this)
         Prefs.setPosition(this, pos)
-        // Swap to sensible edge proportions when switching between top and side edges
-        if (pos == HandlePosition.TOP && current != HandlePosition.TOP) {
-            Prefs.setWidthDp(this, 140)
-            Prefs.setHeightDp(this, 28)
-            Prefs.setOffsetDp(this, 0)
-        } else if (pos != HandlePosition.TOP && current == HandlePosition.TOP) {
-            Prefs.setWidthDp(this, 26)
-            Prefs.setHeightDp(this, 160)
-            Prefs.setOffsetDp(this, 0)
+        val screenHeightDp = (resources.displayMetrics.heightPixels / resources.displayMetrics.density).toInt()
+        val twoThirdsDp = (screenHeightDp * 0.66f).toInt().coerceIn(200, 800)
+
+        when (pos) {
+            HandlePosition.FULL_TOP -> {
+                Prefs.setHeightDp(this, 36)
+                Prefs.setOffsetDp(this, 0)
+            }
+            HandlePosition.BOTH_EDGES -> {
+                Prefs.setWidthDp(this, 26)
+                Prefs.setHeightDp(this, twoThirdsDp)
+                Prefs.setOffsetDp(this, 0)
+            }
+            HandlePosition.TOP -> {
+                Prefs.setWidthDp(this, 160)
+                Prefs.setHeightDp(this, 32)
+                Prefs.setOffsetDp(this, 0)
+            }
+            HandlePosition.LEFT, HandlePosition.RIGHT -> {
+                Prefs.setWidthDp(this, 26)
+                Prefs.setHeightDp(this, twoThirdsDp)
+                Prefs.setOffsetDp(this, 0)
+            }
         }
         syncSlidersFromPrefs()
-        updatePosButtons()
         OverlayHandleService.update(this)
     }
 
@@ -355,10 +398,11 @@ class MainActivity : Activity() {
         val off = Prefs.getOffsetDp(this)
         val op = Prefs.getOpacity(this)
 
-        widthSeek.progress = (w - 12).coerceIn(0, 288)
-        widthLabel.text = "Width: ${w}dp"
+        widthSeek.progress = (w - 10).coerceIn(0, 290)
+        widthSeek.isEnabled = Prefs.getPosition(this) != HandlePosition.FULL_TOP
+        updateWidthLabel(w)
 
-        heightSeek.progress = (h - 12).coerceIn(0, 288)
+        heightSeek.progress = (h - 12).coerceIn(0, 788)
         heightLabel.text = "Height: ${h}dp"
 
         offsetSeek.progress = off.coerceIn(0, 300)
@@ -372,6 +416,8 @@ class MainActivity : Activity() {
 
     private fun updatePosButtons() {
         val pos = Prefs.getPosition(this)
+        posFullTopBtn.background = if (pos == HandlePosition.FULL_TOP) pillDrawable(redColor) else pillDrawable(btnBgColor, borderColor)
+        posBothEdgesBtn.background = if (pos == HandlePosition.BOTH_EDGES) pillDrawable(redColor) else pillDrawable(btnBgColor, borderColor)
         posTopBtn.background = if (pos == HandlePosition.TOP) pillDrawable(redColor) else pillDrawable(btnBgColor, borderColor)
         posLeftBtn.background = if (pos == HandlePosition.LEFT) pillDrawable(redColor) else pillDrawable(btnBgColor, borderColor)
         posRightBtn.background = if (pos == HandlePosition.RIGHT) pillDrawable(redColor) else pillDrawable(btnBgColor, borderColor)

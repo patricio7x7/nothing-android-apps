@@ -5,10 +5,12 @@ import android.content.Context
 enum class HandlePosition(val id: Int, val label: String) {
     TOP(0, "TOP"),
     LEFT(1, "LEFT"),
-    RIGHT(2, "RIGHT");
+    RIGHT(2, "RIGHT"),
+    FULL_TOP(3, "FULL TOP"),
+    BOTH_EDGES(4, "BOTH 2/3");
 
     companion object {
-        fun fromId(id: Int): HandlePosition = values().firstOrNull { it.id == id } ?: TOP
+        fun fromId(id: Int): HandlePosition = values().firstOrNull { it.id == id } ?: BOTH_EDGES
     }
 }
 
@@ -25,24 +27,24 @@ object Prefs {
         context.getSharedPreferences(PREF_NAME, Context.MODE_PRIVATE)
 
     fun getPosition(context: Context): HandlePosition =
-        HandlePosition.fromId(prefs(context).getInt(KEY_POSITION, HandlePosition.TOP.id))
+        HandlePosition.fromId(prefs(context).getInt(KEY_POSITION, HandlePosition.BOTH_EDGES.id))
 
     fun setPosition(context: Context, position: HandlePosition) {
         prefs(context).edit().putInt(KEY_POSITION, position.id).apply()
     }
 
     fun getWidthDp(context: Context): Int =
-        prefs(context).getInt(KEY_WIDTH_DP, 140).coerceIn(12, 300)
+        prefs(context).getInt(KEY_WIDTH_DP, 26).coerceIn(10, 300)
 
     fun setWidthDp(context: Context, widthDp: Int) {
-        prefs(context).edit().putInt(KEY_WIDTH_DP, widthDp.coerceIn(12, 300)).apply()
+        prefs(context).edit().putInt(KEY_WIDTH_DP, widthDp.coerceIn(10, 300)).apply()
     }
 
     fun getHeightDp(context: Context): Int =
-        prefs(context).getInt(KEY_HEIGHT_DP, 28).coerceIn(12, 300)
+        prefs(context).getInt(KEY_HEIGHT_DP, 480).coerceIn(12, 800)
 
     fun setHeightDp(context: Context, heightDp: Int) {
-        prefs(context).edit().putInt(KEY_HEIGHT_DP, heightDp.coerceIn(12, 300)).apply()
+        prefs(context).edit().putInt(KEY_HEIGHT_DP, heightDp.coerceIn(12, 800)).apply()
     }
 
     fun getOffsetDp(context: Context): Int =
@@ -53,7 +55,7 @@ object Prefs {
     }
 
     fun getOpacity(context: Context): Int =
-        prefs(context).getInt(KEY_OPACITY, 35).coerceIn(0, 100)
+        prefs(context).getInt(KEY_OPACITY, 25).coerceIn(0, 100)
 
     fun setOpacity(context: Context, opacityPercent: Int) {
         prefs(context).edit().putInt(KEY_OPACITY, opacityPercent.coerceIn(0, 100)).apply()
